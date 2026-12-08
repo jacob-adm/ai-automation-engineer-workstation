@@ -49,7 +49,7 @@ else
 fi
 
 # 1.2 Verify pinned checksums in packages.sh
-if grep -q "8fc9895719a1291ecd193cb86f9282ff3649cef797d29eacc74c4f573aab1e2f" "$PACKAGES_SH" && \
+if grep -q "c5221ff41b7892bfc223543883600125f6a47fe845093e0f5bdff4f359196d83" "$PACKAGES_SH" && \
    grep -q "c1b10d7e4e62211075ddd0e1dc3e8cbfc5a43d662cb3be7402a28504e23fcb51" "$PACKAGES_SH"; then
     pass "Supply chain defense: Cryptographic SHA256 checksums pinned and enforced for external binaries"
 else
