@@ -9,7 +9,10 @@
 #              - Strictly idempotent: repeated runs cause zero configuration loss.
 #              - Creates timestamped backups (~/.dotfiles_backup/) before overwriting.
 #              - Dry-run (-n / --dry-run) guarantees zero filesystem mutations.
-# Dependencies: bash (>= 4.0), coreutils
+#              - Stops before any change when the workstation program is missing and
+#                cannot be built.
+# Dependencies: bash (>= 4.0), coreutils, cargo (version in Cargo.toml) or an
+#               installed workstation program
 # Target OS:   Ubuntu 22.04+ / Debian 12+ (or POSIX Linux)
 # ==============================================================================
 
@@ -124,6 +127,36 @@ fi
 print_banner
 
 # ------------------------------------------------------------------------------
+# Section 3b: Workstation Program Requirement
+# ------------------------------------------------------------------------------
+# scripts/links.sh and five commands in bin/ run the Rust program 'workstation'.
+# Check for it here, so a missing toolchain does not stop the installer halfway.
+MIN_RUST="$(sed -n 's/^rust-version = "\(.*\)"$/\1/p' "${DOTFILES_ROOT}/Cargo.toml")"
+
+# True when cargo runs and is at least MIN_RUST.
+cargo_is_recent() {
+    local version major minor
+    version="$(cargo --version 2>/dev/null | awk '{print $2}')" || return 1
+    IFS=. read -r major minor _ <<< "$version"
+    [[ "$major" =~ ^[0-9]+$ && "$minor" =~ ^[0-9]+$ ]] || return 1
+    (( major > ${MIN_RUST%%.*} || (major == ${MIN_RUST%%.*} && minor >= ${MIN_RUST##*.}) ))
+}
+
+# True when a built program exists in a place the commands look for it.
+workstation_is_installed() {
+    command -v workstation >/dev/null 2>&1 || [ -x "${TARGET_DIR}/.local/bin/workstation" ]
+}
+
+if [ "$SKIP_LINKS" -eq 0 ] && ! cargo_is_recent && ! workstation_is_installed \
+    && [ ! -x "${DOTFILES_ROOT}/target/release/workstation" ]; then
+    echo -e "${RED}[ERROR]${RESET} Rust ${MIN_RUST} or later is required, and cargo is missing or older."
+    echo "The installer builds the 'workstation' program with it. Nothing has been changed."
+    echo "Ubuntu's own cargo package is older than this. Install Rust from https://rustup.rs,"
+    echo "open a new shell and run this command again."
+    exit 1
+fi
+
+# ------------------------------------------------------------------------------
 # Section 4: Root Execution Safety Guard
 # ------------------------------------------------------------------------------
 # Fail-closed guard: Running dotfile installation as root (EUID=0) targets /root,
@@ -212,18 +245,22 @@ else
 fi
 
 # ------------------------------------------------------------------------------
-# Section 8b: High-Performance Rust Substrate (Optional Fast-Path)
+# Section 8b: Workstation Program
 # ------------------------------------------------------------------------------
-if [ "$DRY_RUN" -eq 0 ] && command -v cargo >/dev/null 2>&1 && [ -f "${DOTFILES_ROOT}/Cargo.toml" ]; then
+if [ "$SKIP_LINKS" -eq 0 ]; then
     echo ""
-    echo -e "${BLUE}==>${RESET} ${BOLD}Step 3: Compiling high-performance Rust workstation binary...${RESET}"
-    if cargo build --release --manifest-path "${DOTFILES_ROOT}/Cargo.toml" --bin workstation >/dev/null 2>&1; then
+    echo -e "${BLUE}==>${RESET} ${BOLD}Step 3: Installing the workstation program...${RESET}"
+    BUILT="${DOTFILES_ROOT}/target/release/workstation"
+    if cargo_is_recent && ! cargo build --release --manifest-path "${DOTFILES_ROOT}/Cargo.toml" --bin workstation; then
+        echo -e "${RED}[ERROR]${RESET} Building the workstation program failed. See the cargo output above."
+        exit 1
+    fi
+    if [ -x "$BUILT" ]; then
         mkdir -p "${TARGET_DIR}/.local/bin"
-        cp "${DOTFILES_ROOT}/target/release/workstation" "${TARGET_DIR}/.local/bin/workstation"
-        chmod +x "${TARGET_DIR}/.local/bin/workstation"
-        echo -e "${GREEN}[OK]${RESET} Rust workstation multi-call binary installed to ${TARGET_DIR}/.local/bin/workstation"
+        install -m 755 "$BUILT" "${TARGET_DIR}/.local/bin/workstation"
+        echo -e "${GREEN}[OK]${RESET} Installed ${TARGET_DIR}/.local/bin/workstation"
     else
-        echo -e "${YELLOW}[WARN]${RESET} Rust compilation failed or skipped; falling back to POSIX Bash tools."
+        echo -e "${GREEN}[OK]${RESET} Using the workstation program that is already installed."
     fi
 fi
 

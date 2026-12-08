@@ -8,9 +8,10 @@ members = [
 [workspace.package]
 version = "0.1.0"
 edition = "2021"
+rust-version = "1.85"
 authors = ["AI Automation Workstation Contributors"]
 license = "Apache-2.0"
-repository = "https://github.com/ai-automation-engineer-workstation"
+repository = "https://github.com/jacob-adm/ai-automation-engineer-workstation"
 
 [workspace.dependencies]
 anyhow = "1.0"

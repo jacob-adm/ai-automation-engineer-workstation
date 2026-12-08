@@ -33,6 +33,8 @@ jobs:
           cargo clippy --workspace --all-targets --all-features -- -D warnings
       - name: Run Zero-Mock Test Suite
         run: cargo test --workspace
+      - name: Check Installer Requirements
+        run: bash tests/test_installer_requirements.sh
 
   release-matrix:
     name: Build Binary (${{ matrix.target }})
