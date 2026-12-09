@@ -9,7 +9,7 @@
 
 set -eu
 
-REPO="ai-automation-engineer-workstation"
+REPO="jacob-adm/ai-automation-engineer-workstation"
 VERSION="${WORKSTATION_VERSION:-latest}"
 INSTALL_DIR="${HOME}/.local/bin"
 
@@ -47,15 +47,41 @@ if command -v cargo >/dev/null 2>&1 && [ -f "Cargo.toml" ]; then
 fi
 
 echo "[INFO] Fetching release binary from GitHub..."
-URL="https://github.com/${REPO}/releases/${VERSION}/download/${BINARY_NAME}"
-TMP_BIN="$(mktemp)"
-
-if command -v curl >/dev/null 2>&1; then
-    curl -fsSL "$URL" -o "$TMP_BIN"
-elif command -v wget >/dev/null 2>&1; then
-    wget -qO "$TMP_BIN" "$URL"
+if [ "$VERSION" = "latest" ]; then
+    URL="https://github.com/${REPO}/releases/latest/download/${BINARY_NAME}"
 else
-    echo "[ERROR] Neither curl nor wget is available." >&2
+    URL="https://github.com/${REPO}/releases/download/${VERSION}/${BINARY_NAME}"
+fi
+TMP_BIN="$(mktemp)"
+TMP_SUM="$(mktemp)"
+
+fetch() {
+    if command -v curl >/dev/null 2>&1; then
+        curl -fsSL "$1" -o "$2"
+    elif command -v wget >/dev/null 2>&1; then
+        wget -qO "$2" "$1"
+    else
+        echo "[ERROR] Neither curl nor wget is available." >&2
+        return 1
+    fi
+}
+
+if ! fetch "$URL" "$TMP_BIN" || ! fetch "${URL}.sha256" "$TMP_SUM"; then
+    echo "[ERROR] Could not download ${URL} and its checksum." >&2
+    echo "Install Rust from https://rustup.rs and run this script again in a clone of the repository." >&2
+    exit 1
+fi
+
+# The checksum file comes from the same release, so this finds a damaged download,
+# not a replaced release.
+EXPECTED="$(awk '{print $1}' "$TMP_SUM")"
+if command -v sha256sum >/dev/null 2>&1; then
+    ACTUAL="$(sha256sum "$TMP_BIN" | awk '{print $1}')"
+else
+    ACTUAL="$(shasum -a 256 "$TMP_BIN" | awk '{print $1}')"
+fi
+if [ -z "$EXPECTED" ] || [ "$EXPECTED" != "$ACTUAL" ]; then
+    echo "[ERROR] The SHA256 checksum of ${BINARY_NAME} does not match. Nothing was installed." >&2
     exit 1
 fi
 

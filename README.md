@@ -27,7 +27,7 @@ These are settings and wrappers, not a sandbox. The circuit breaker refuses new 
 ## Requirements
 
 - `git` and `bash`.
-- Rust with `cargo`, installed before you run `./install.sh`. `secret-run`, `agent-worktree`, `doctor`, `ensure-docker` and `sysinfo` run a Rust program that the installer builds. Without `cargo` the rest is installed, and these five commands stop with an error. The sandbox does not need it.
+- Rust 1.85 or later with `cargo`, from [rustup.rs](https://rustup.rs). Ubuntu's own `cargo` package is older. The installer builds a Rust program that links the config files and runs `secret-run`, `agent-worktree`, `doctor`, `ensure-docker` and `sysinfo`. Without it `./install.sh` stops before it changes anything, with every profile. The sandbox does not need it.
 - Docker, only for the sandbox and the test suite.
 - No special hardware. Agents that use cloud models run on an ordinary laptop. Local models need the memory or GPU that the model calls for.
 

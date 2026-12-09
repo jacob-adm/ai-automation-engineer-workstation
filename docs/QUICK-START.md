@@ -40,6 +40,8 @@ cd ~/ai-automation-engineer-workstation
 #### 🚀 Path 2: The "Install for Real" (Production Setup)
 If you are on your actual workstation (an Ubuntu desktop/laptop, Windows WSL2, or a Cloud GPU box like RunPod / Lambda Labs / AWS EC2) and want this to be your daily driver:
 
+Install Rust 1.85 or later from [rustup.rs](https://rustup.rs) first. Ubuntu's own `cargo` package is older, and the installer stops without it.
+
 ```bash
 # 1. Clone the repository
 git clone https://github.com/jacob-adm/ai-automation-engineer-workstation.git ~/ai-automation-engineer-workstation
