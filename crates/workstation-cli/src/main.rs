@@ -12,7 +12,7 @@ use workstation_core::{
 #[derive(Parser)]
 #[command(name = "workstation")]
 #[command(author = "AI Automation Workstation Contributors")]
-#[command(version = "0.1.0")]
+#[command(version)]
 #[command(about = "Unified AI Automation Workstation runtime & execution substrate", long_about = None)]
 struct Cli {
     #[command(subcommand)]

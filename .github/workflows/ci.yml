@@ -3,8 +3,12 @@ name: Workstation CI & Cross-Compilation Matrix
 on:
   push:
     branches: [ main ]
+    tags: [ 'v*' ]
   pull_request:
     branches: [ main ]
+
+permissions:
+  contents: read
 
 jobs:
   test:
@@ -48,29 +52,34 @@ jobs:
   release-matrix:
     name: Build Binary (${{ matrix.target }})
     needs: [test, container-suite]
-    if: startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: write
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
         include:
           - os: ubuntu-latest
             target: x86_64-unknown-linux-musl
-            artifact_name: workstation-x86_64-unknown-linux-musl
             use_cross: true
           - os: ubuntu-latest
             target: aarch64-unknown-linux-musl
-            artifact_name: workstation-aarch64-unknown-linux-musl
             use_cross: true
           - os: macos-latest
             target: aarch64-apple-darwin
-            artifact_name: workstation-aarch64-apple-darwin
             use_cross: false
-          - os: macos-13
+          - os: macos-latest
             target: x86_64-apple-darwin
-            artifact_name: workstation-x86_64-apple-darwin
             use_cross: false
     steps:
       - uses: actions/checkout@v4
+      - name: Check that the tag matches the Cargo version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version="$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -1)"
+          if [ "v${version}" != "${GITHUB_REF_NAME}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match version ${version} in Cargo.toml" >&2
+            exit 1
+          fi
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -87,11 +96,18 @@ jobs:
           fi
       - name: Package Artifact
         run: |
+          name="workstation-${{ matrix.target }}"
           mkdir -p dist
-          cp "target/${{ matrix.target }}/release/workstation" "dist/${{ matrix.artifact_name }}"
-          chmod +x "dist/${{ matrix.artifact_name }}"
-          cd dist && sha256sum "${{ matrix.artifact_name }}" > "${{ matrix.artifact_name }}.sha256"
+          cp "target/${{ matrix.target }}/release/workstation" "dist/${name}"
+          chmod +x "dist/${name}"
+          cd dist && shasum -a 256 "${name}" > "${name}.sha256"
+      - name: Keep the binaries with the run
+        uses: actions/upload-artifact@v4
+        with:
+          name: workstation-${{ matrix.target }}
+          path: dist/*
       - name: Upload Release Asset
+        if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           files: |
