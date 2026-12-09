@@ -1,5 +1,5 @@
 use crate::fs_utils::{create_atomic_symlink, get_backup_dir};
-use anyhow::Result;
+use anyhow::{bail, Result};
 use colored::Colorize;
 use std::path::PathBuf;
 
@@ -29,6 +29,14 @@ impl LinkManager {
     }
 
     pub fn sync_all(&self) -> Result<()> {
+        if !self.dotfiles_root.join("config").is_dir() {
+            bail!(
+                "No clone of the repository found at {}, so nothing was linked.\n\
+                 Clone https://github.com/jacob-adm/ai-automation-engineer-workstation \
+                 and run ./install.sh in it, or set DOTFILES_ROOT to an existing clone.",
+                self.dotfiles_root.display()
+            );
+        }
         println!(
             "{}",
             "====================================================="
