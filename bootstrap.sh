@@ -3,7 +3,9 @@
 # File:        bootstrap.sh
 # Component:   AI Automation Workstation Zero-Dependency Bootstrapper
 # Description: Detects OS & architecture, fetches pre-compiled static release binary,
-#              verifies SHA256 integrity, and executes workstation installation.
+#              verifies SHA256 integrity, and links the config files.
+#              Run it in a clone of the repository: outside one, the link step stops
+#              with an error after the program is installed.
 # Target OS:   Linux (x86_64, aarch64), macOS (Apple Silicon, Intel)
 # ==============================================================================
 
