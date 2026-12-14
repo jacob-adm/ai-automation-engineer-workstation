@@ -2,7 +2,7 @@
 
 This document provides definitive, verifiable proof (**receipts**) that every script, tool, configuration profile, security guardrail, alias, and onboarding challenge in this repository operates exactly as advertised.
 
-Testing was executed in an isolated, non-root Ubuntu 24.04 LTS container environment via `./tests/run_tests.sh`.
+Testing was executed in an isolated, non-root Ubuntu 24.04 LTS container environment via `./tests/run_tests.sh`. CI also runs the suite on Ubuntu 22.04 LTS (`UBUNTU_VERSION=22.04 ./tests/run_tests.sh`) on every pull request.
 
 ```
 ========================================================================

@@ -8,7 +8,7 @@
 # Invariants:  - Fail-closed execution: any stage receipt failure terminates the suite.
 #              - Complete lifecycle isolation: scratch repos and archives are pruned on completion.
 # Dependencies: bash, curl, jq, git, python3, tar
-# Target OS:   Ubuntu 24.04 LTS (Container Environment)
+# Target OS:   Ubuntu 22.04 / 24.04 LTS (Container Environment)
 # ==============================================================================
 
 set -euo pipefail

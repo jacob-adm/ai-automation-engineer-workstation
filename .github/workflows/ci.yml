@@ -16,7 +16,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest, ubuntu-22.04, macos-latest]
     steps:
       - uses: actions/checkout@v4
       - name: Set up Rust
@@ -30,7 +30,7 @@ jobs:
             ~/.cargo/registry/cache/
             ~/.cargo/git/db/
             target/
-          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+          key: ${{ matrix.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
       - name: Check Formatting & Lints
         run: |
           cargo fmt --check
@@ -41,13 +41,19 @@ jobs:
         run: bash tests/test_installer_requirements.sh
 
   container-suite:
-    name: Container Suite (Ubuntu 24.04)
+    name: Container Suite (Ubuntu ${{ matrix.ubuntu }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        ubuntu: ['24.04', '22.04']
     steps:
       - uses: actions/checkout@v4
       - name: Run the 17-stage container suite
         run: bash tests/run_tests.sh
+        env:
+          UBUNTU_VERSION: ${{ matrix.ubuntu }}
 
   release-matrix:
     name: Build Binary (${{ matrix.target }})
