@@ -117,7 +117,7 @@ Shell aliases are in `config/bash/aliases.d/`. Your own go in `~/.bash_aliases.l
 ./tests/run_tests.sh
 ```
 
-This builds an Ubuntu container, installs everything in it and checks it in 17 stages. CI runs it on every pull request. [Test receipts](docs/TEST_RECEIPTS.md) has the recorded output.
+This builds an Ubuntu 24.04 container, installs everything in it and checks it in 17 stages. `UBUNTU_VERSION=22.04 ./tests/run_tests.sh` does the same on Ubuntu 22.04. CI runs the suite on both versions on every pull request, and runs the Rust tests on Ubuntu 22.04, Ubuntu 24.04 and macOS. [Test receipts](docs/TEST_RECEIPTS.md) has the recorded output.
 
 ## Documentation
 

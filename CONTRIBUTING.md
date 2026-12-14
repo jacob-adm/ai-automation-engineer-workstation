@@ -28,6 +28,9 @@ All modifications must pass the complete 17-stage container verification test su
 ```bash
 # Execute the full verification suite in an isolated Ubuntu 24.04 container
 ./tests/run_tests.sh
+
+# The same suite on Ubuntu 22.04 (CI runs both)
+UBUNTU_VERSION=22.04 ./tests/run_tests.sh
 ```
 
 ### Local Interactive Testing Sandbox
