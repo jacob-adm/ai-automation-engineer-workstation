@@ -20,7 +20,7 @@ These are settings and wrappers, not a sandbox. The circuit breaker refuses new 
 | **Try it first** | Any Mac, Linux or Windows (WSL2) machine with Docker | `./tests/sandbox.sh` | Nothing. It opens a throwaway Ubuntu 24.04 container that is deleted when you exit. |
 | **Use it every day** | Ubuntu 22.04 or 24.04 on a PC, a VM, WSL2 or a cloud server | `./install.sh` | Installs packages with `apt` (needs `sudo`) and replaces your config files for bash, git, tmux and other tools. Existing files are backed up to `~/.dotfiles_backup/` first. |
 | **Use it on a cloud GPU server** | An Ubuntu pod (RunPod, Lambda Labs, Hetzner), including as `root` | `./install.sh --profile cloud` | Same as above, for a headless server. |
-| **Use it on a Mac** | macOS | `./install.sh --profile minimal` | Links the config files only. The package step uses `apt`, so it does not run on macOS. |
+| **Use it on a Mac** | macOS | `./install.sh --profile minimal` | Links the config files, then builds the `workstation` program with Rust and installs it to `~/.local/bin`. It installs no packages, because that step uses `apt`. |
 
 `./install.sh --dry-run` shows what would be linked and backed up without changing anything.
 
