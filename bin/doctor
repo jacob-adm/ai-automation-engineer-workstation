@@ -7,14 +7,15 @@
 set -euo pipefail
 
 # The installed program does not know where the clone is, so name it: follow the link
-# in ~/.local/bin back to this file.
+# in ~/.local/bin back to this file. Keep the path that the link names (no cd -P), because
+# doctor compares it with the links that install.sh made.
 SCRIPT_SOURCE="${BASH_SOURCE[0]}"
 while [ -h "$SCRIPT_SOURCE" ]; do
-    LINK_DIR="$(cd -P "$(dirname "$SCRIPT_SOURCE")" && pwd)"
+    LINK_DIR="$(cd "$(dirname "$SCRIPT_SOURCE")" && pwd)"
     SCRIPT_SOURCE="$(readlink "$SCRIPT_SOURCE")"
     [[ $SCRIPT_SOURCE != /* ]] && SCRIPT_SOURCE="$LINK_DIR/$SCRIPT_SOURCE"
 done
-SCRIPT_DIR="$(cd -P "$(dirname "$SCRIPT_SOURCE")/.." && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "$SCRIPT_SOURCE")/.." && pwd)"
 export DOTFILES_ROOT="${DOTFILES_ROOT:-$SCRIPT_DIR}"
 
 if command -v workstation >/dev/null 2>&1; then

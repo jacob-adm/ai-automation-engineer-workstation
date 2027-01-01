@@ -17,10 +17,18 @@ export CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" RUSTUP_HOME="${RUSTUP_HOME:-$HOM
 unset DOTFILES_ROOT
 CARGO_DIR="$(dirname "$(command -v cargo)")"
 export HOME="$WORK/home"
-export PATH="$HOME/.local/bin:$CARGO_DIR:/usr/bin:/bin:/usr/sbin:/sbin"
+# The shell settings start the pueue daemon when it is installed and does not answer. This
+# stand-in answers, so the test leaves no daemon behind.
+mkdir "$WORK/stub"
+printf '#!/bin/sh\nexit 0\n' > "$WORK/stub/pueue"
+chmod +x "$WORK/stub/pueue"
+export PATH="$HOME/.local/bin:$WORK/stub:$CARGO_DIR:/usr/bin:/bin:/usr/sbin:/sbin"
 mkdir "$HOME"
 echo "# my own settings" > "$HOME/.bashrc"
 
+# Installed through a link to the repository, as with ~/.dotfiles
+ln -s "$ROOT" "$WORK/clone"
+ROOT="$WORK/clone"
 OUT="$(bash "$ROOT/install.sh" -y --profile minimal 2>&1)" || fail "install.sh stopped: $OUT"
 [[ "$OUT" == *"Setup Completed Successfully"* ]] || fail "no success message: $OUT"
 [[ "$OUT" != *"[ERR]"* ]] || fail "a link failed: $OUT"
@@ -69,3 +77,6 @@ rm "$HOME/.npmrc"
 doctor --fix > "$WORK/doctor" 2>&1 || true
 [ -L "$HOME/.npmrc" ] && [ -e "$HOME/.npmrc" ] || fail "doctor --fix, started in another folder, did not restore a link: $(cat "$WORK/doctor")"
 pass "doctor --fix, started in another folder, restores a link"
+OUT="$(bash "$ROOT/install.sh" -y --profile minimal 2>&1)" || fail "the run after doctor stopped: $OUT"
+[[ "$OUT" == *" 0 new links created"* ]] || fail "doctor --fix pointed links at another path: $OUT"
+pass "doctor --fix keeps the path that the links were made with"
