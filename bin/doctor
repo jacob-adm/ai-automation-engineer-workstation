@@ -6,6 +6,17 @@
 # ==============================================================================
 set -euo pipefail
 
+# The installed program does not know where the clone is, so name it: follow the link
+# in ~/.local/bin back to this file.
+SCRIPT_SOURCE="${BASH_SOURCE[0]}"
+while [ -h "$SCRIPT_SOURCE" ]; do
+    LINK_DIR="$(cd -P "$(dirname "$SCRIPT_SOURCE")" && pwd)"
+    SCRIPT_SOURCE="$(readlink "$SCRIPT_SOURCE")"
+    [[ $SCRIPT_SOURCE != /* ]] && SCRIPT_SOURCE="$LINK_DIR/$SCRIPT_SOURCE"
+done
+SCRIPT_DIR="$(cd -P "$(dirname "$SCRIPT_SOURCE")/.." && pwd)"
+export DOTFILES_ROOT="${DOTFILES_ROOT:-$SCRIPT_DIR}"
+
 if command -v workstation >/dev/null 2>&1; then
     exec workstation doctor "$@"
 fi
@@ -14,7 +25,6 @@ if [ -x "$HOME/.local/bin/workstation" ]; then
     exec "$HOME/.local/bin/workstation" doctor "$@"
 fi
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 if [ -x "${SCRIPT_DIR}/target/release/workstation" ]; then
     exec "${SCRIPT_DIR}/target/release/workstation" doctor "$@"
 elif command -v cargo >/dev/null 2>&1 && [ -f "${SCRIPT_DIR}/Cargo.toml" ]; then
