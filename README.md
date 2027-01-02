@@ -22,6 +22,8 @@ These are settings and wrappers, not a sandbox. The circuit breaker refuses new 
 | **Use it on a cloud GPU server** | An Ubuntu pod (RunPod, Lambda Labs, Hetzner), including as `root` | `./install.sh --profile cloud` | Same as above, for a headless server. |
 | **Use it on a Mac** | macOS | `./install.sh --profile minimal` | Links the config files, then builds the `workstation` program with Rust and installs it to `~/.local/bin`. It installs no packages, because that step uses `apt`. |
 
+On a Mac, run `bash` first in each terminal where you want the shell settings and the stop switch. A Mac terminal starts `zsh`, which does not read them. `doctor` reports `direnv`, `pueue` and other tools as missing until you install them yourself.
+
 `./install.sh --dry-run` shows what would be linked and backed up without changing anything.
 
 ## Requirements
@@ -117,7 +119,7 @@ Shell aliases are in `config/bash/aliases.d/`. Your own go in `~/.bash_aliases.l
 ./tests/run_tests.sh
 ```
 
-This builds an Ubuntu 24.04 container, installs everything in it and checks it in 17 stages. `UBUNTU_VERSION=22.04 ./tests/run_tests.sh` does the same on Ubuntu 22.04. CI runs the suite on both versions on every pull request, and runs the Rust tests on Ubuntu 22.04, Ubuntu 24.04 and macOS. [Test receipts](docs/TEST_RECEIPTS.md) has the recorded output.
+This builds an Ubuntu 24.04 container, installs everything in it and checks it in 17 stages. `UBUNTU_VERSION=22.04 ./tests/run_tests.sh` does the same on Ubuntu 22.04. CI runs the suite on both versions, on x86-64 and ARM64, on every pull request. It runs the Rust tests on Ubuntu 22.04, 24.04 and 26.04, on ARM64 Ubuntu and on Apple silicon and Intel Macs. `tests/test_install_minimal.sh` installs the minimal profile into an empty home folder, on both kinds of Mac and on ARM64 Ubuntu. The full install also runs in Ubuntu 24.04 under WSL2. [Test receipts](docs/TEST_RECEIPTS.md) has the recorded output.
 
 ## Documentation
 

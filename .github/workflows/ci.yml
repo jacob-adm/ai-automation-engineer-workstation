@@ -55,6 +55,86 @@ jobs:
         env:
           UBUNTU_VERSION: ${{ matrix.ubuntu }}
 
+  # The jobs below are not needed for a release build, which would wait for their runners.
+  systems:
+    name: Test Suite (${{ matrix.system }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {system: Ubuntu 24.04, os: ubuntu-24.04}
+          - {system: ARM64 Ubuntu 24.04, os: ubuntu-24.04-arm}
+          - {system: Intel Mac, os: macos-15-intel}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Run the Rust tests
+        run: cargo test --workspace
+      - name: Check Installer Requirements
+        run: bash tests/test_installer_requirements.sh
+
+  minimal-install:
+    name: Minimal Install (${{ matrix.system }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {system: Mac, os: macos-latest}
+          - {system: Intel Mac, os: macos-15-intel}
+          - {system: ARM64 Ubuntu 24.04, os: ubuntu-24.04-arm}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+      # /bin/bash is version 3.2 on a Mac, the one that every Mac has
+      - name: Install into an empty home folder
+        run: /bin/bash tests/test_install_minimal.sh
+
+  container-suite-arm64:
+    name: Container Suite (ARM64 Ubuntu ${{ matrix.ubuntu }})
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        ubuntu: ['24.04', '22.04']
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the 17-stage container suite
+        run: bash tests/run_tests.sh
+        env:
+          UBUNTU_VERSION: ${{ matrix.ubuntu }}
+
+  wsl2:
+    name: Full Install (WSL2)
+    runs-on: windows-2025
+    timeout-minutes: 45
+    env:
+      WSL_UTF8: 1
+    steps:
+      # Scripts that Ubuntu runs need Unix line endings
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - name: Install Ubuntu 24.04 in WSL2
+        shell: pwsh
+        run: |
+          wsl --set-default-version 2
+          wsl --install -d Ubuntu-24.04 --no-launch --web-download
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          wsl -l -v
+          wsl -d Ubuntu-24.04 -u root -- bash tests/wsl_install.sh user
+          exit $LASTEXITCODE
+      - name: Install the workstation and run doctor
+        shell: pwsh
+        run: |
+          wsl -d Ubuntu-24.04 -u dev -- bash tests/wsl_install.sh
+          exit $LASTEXITCODE
+
   release-matrix:
     name: Build Binary (${{ matrix.target }})
     needs: [test, container-suite]

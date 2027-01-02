@@ -6,6 +6,10 @@
 # ==============================================================================
 set -euo pipefail
 
+# The installed program does not know where the clone is, so name it: this script is in it.
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export DOTFILES_ROOT="${DOTFILES_ROOT:-$SCRIPT_DIR}"
+
 if command -v workstation >/dev/null 2>&1; then
     exec workstation links "$@"
 fi
@@ -14,7 +18,6 @@ if [ -x "$HOME/.local/bin/workstation" ]; then
     exec "$HOME/.local/bin/workstation" links "$@"
 fi
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 if [ -x "${SCRIPT_DIR}/target/release/workstation" ]; then
     exec "${SCRIPT_DIR}/target/release/workstation" links "$@"
 elif command -v cargo >/dev/null 2>&1 && [ -f "${SCRIPT_DIR}/Cargo.toml" ]; then

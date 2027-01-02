@@ -131,7 +131,7 @@ impl DoctorEngine {
         if report.failed > 0 && !self.fix_mode {
             println!(
                 "Tip: Run {} to automatically remediate drift.",
-                "workstation doctor --fix".bold()
+                "doctor --fix".bold()
             );
         }
 
